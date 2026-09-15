@@ -1,13 +1,13 @@
 package net.lugo.overlaylib;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.*;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.lugo.overlaylib.util.IrisFlickerFix;
@@ -317,9 +317,9 @@ public abstract class OverlayRenderer {
                             OptionalDouble.empty()
                     );
 
-            currentPass.setPipeline(renderPipeline);
+            currentPass.setPipeline(RenderSystem.getCompiledPipeline(renderPipeline));
             RenderSystem.bindDefaultUniforms(currentPass);
-            currentPass.bindTexture("Sampler0", textureSetup.texure0(), textureSetup.sampler0());
+            currentPass.setUniform("Sampler0", textureSetup.texure0(), textureSetup.sampler0());
         }
 
         GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms()

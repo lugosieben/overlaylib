@@ -5,7 +5,7 @@
 
 package net.lugo.overlaylib.util;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import java.lang.reflect.Method;
 import java.util.Arrays;

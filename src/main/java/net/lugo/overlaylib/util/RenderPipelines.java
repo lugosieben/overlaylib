@@ -1,7 +1,11 @@
 package net.lugo.overlaylib.util;
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.*;
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.lugo.overlaylib.OverlayLib;
 import net.minecraft.client.renderer.BindGroupLayouts;
@@ -9,12 +13,12 @@ import net.minecraft.resources.Identifier;
 
 public final class RenderPipelines {
 
-    public static final BindGroupLayout SAMPLER_LAYOUT = BindGroupLayout.builder()
-            .withSampler("Sampler0")
-            .build();
+    public static final BindGroupLayout SAMPLER_LAYOUT = BindGroupLayouts.SAMPLER0;
 
     public static final RenderPipeline.Snippet POSITION_TEX_COLOR_FOG = RenderPipeline.builder()
-            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withBindGroupLayout(BindGroupLayouts.FOG)
             .withBindGroupLayout(SAMPLER_LAYOUT)
             .withLocation(Identifier.fromNamespaceAndPath(OverlayLib.MOD_ID, "pipeline/position_tex_color_fog"))

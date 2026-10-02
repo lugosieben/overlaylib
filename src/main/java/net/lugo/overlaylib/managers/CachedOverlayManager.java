@@ -27,37 +27,37 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 
 public class CachedOverlayManager implements OverlayManager {
-    private static final Minecraft MC = Minecraft.getInstance();
+    protected static final Minecraft MC = Minecraft.getInstance();
 
     private static final Set<CachedOverlayManager> ACTIVE_CACHES = ConcurrentHashMap.newKeySet();
     private static boolean tickRegistered = false;
 
-    private final Map<SectionPos, CacheSectionPosEntry> cache = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
+    protected final Map<SectionPos, CacheSectionPosEntry> cache = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<SectionPos, CacheSectionPosEntry> eldest) {
             return size() > maxCacheSize;
         }
     });
-    private final Queue<SectionPos> computeQueue = new ConcurrentLinkedQueue<>();
-    private final Set<SectionPos> queuedSections = ConcurrentHashMap.newKeySet();
-    private final Set<SectionPos> importantSections = ConcurrentHashMap.newKeySet();
-    private final Map<SectionPos, Long> sectionVersions = new ConcurrentHashMap<>();
+    protected final Queue<SectionPos> computeQueue = new ConcurrentLinkedQueue<>();
+    protected final Set<SectionPos> queuedSections = ConcurrentHashMap.newKeySet();
+    protected final Set<SectionPos> importantSections = ConcurrentHashMap.newKeySet();
+    protected final Map<SectionPos, Long> sectionVersions = new ConcurrentHashMap<>();
 
-    private final Function<BlockPos, OverlayRendererBlockData> computeFunction;
+    protected final Function<BlockPos, OverlayRendererBlockData> computeFunction;
 
-    private boolean closed;
+    protected boolean closed;
 
-    private int maxCacheSize;
-    private int maxComputationsPerTick;
-    private int chunkScanRadius;
-    private int chunkScanRadiusVertical = Overlay.CHUNK_SCAN_RADIUS_VERTICAL_MAX;
-    private boolean active;
-    private final AtomicBoolean isProcessing = new AtomicBoolean(false);
-    private long lastReprioritizeNanos;
-    private int processSummaryCounter;
-    private int computeSummaryCounter;
+    protected int maxCacheSize;
+    protected int maxComputationsPerTick;
+    protected int chunkScanRadius;
+    protected int chunkScanRadiusVertical = Overlay.CHUNK_SCAN_RADIUS_VERTICAL_MAX;
+    protected boolean active;
+    protected final AtomicBoolean isProcessing = new AtomicBoolean(false);
+    protected long lastReprioritizeNanos;
+    protected int processSummaryCounter;
+    protected int computeSummaryCounter;
 
-    private static final long REPRIORITIZE_INTERVAL_NANOS = 200_000_000L;
+    protected static final long REPRIORITIZE_INTERVAL_NANOS = 200_000_000L;
 
     public CachedOverlayManager(Function<BlockPos, OverlayRendererBlockData> computeFunction) {
         this(computeFunction, 1024, 32);
@@ -119,7 +119,7 @@ public class CachedOverlayManager implements OverlayManager {
         }
     }
 
-    private void processQueueInternal() {
+    protected void processQueueInternal() {
         try {
             if (MC.player == null || MC.level == null || !active) return;
 
@@ -162,7 +162,7 @@ public class CachedOverlayManager implements OverlayManager {
         }
     }
 
-    private boolean shouldReprioritize() {
+    protected boolean shouldReprioritize() {
         long now = System.nanoTime();
         if (now - lastReprioritizeNanos < REPRIORITIZE_INTERVAL_NANOS) {
             return false;
@@ -171,7 +171,7 @@ public class CachedOverlayManager implements OverlayManager {
         return true;
     }
 
-    private void computePlayerArea() {
+    protected void computePlayerArea() {
         @SuppressWarnings("DataFlowIssue")
         SectionPos center = SectionPos.of(MC.player.blockPosition());
         for (int dx = -1; dx <= 1; dx++) {
@@ -184,7 +184,7 @@ public class CachedOverlayManager implements OverlayManager {
         }
     }
 
-    private void reprioritizeQueue() {
+    protected void reprioritizeQueue() {
         if (MC.player == null) return;
         int playerBlockX = MC.player.getBlockX();
         int playerBlockY = MC.player.getBlockY();
@@ -234,7 +234,7 @@ public class CachedOverlayManager implements OverlayManager {
         updateCacheSizing();
     }
 
-    private void updateCacheSizing() {
+    protected void updateCacheSizing() {
         if (MC.level == null) return;
 
         if (!active) return;
@@ -254,7 +254,7 @@ public class CachedOverlayManager implements OverlayManager {
     }
 
     @SuppressWarnings("DataFlowIssue")
-    private static int getRequiredSections(int chunkScanRadius, int chunkScanRadiusVertical) {
+    protected static int getRequiredSections(int chunkScanRadius, int chunkScanRadiusVertical) {
         int horizontalChunks = 0;
         for (int dx = -chunkScanRadius; dx <= chunkScanRadius; dx++) {
             for (int dz = -chunkScanRadius; dz <= chunkScanRadius; dz++) {
@@ -294,7 +294,7 @@ public class CachedOverlayManager implements OverlayManager {
         }
     }
 
-    private boolean compute(SectionPos sectionPos) {
+    protected boolean compute(SectionPos sectionPos) {
         if (MC.level == null || MC.player == null) return false;
         if (!MC.level.hasChunk(sectionPos.x(), sectionPos.z())) return false;
 
@@ -389,7 +389,7 @@ public class CachedOverlayManager implements OverlayManager {
         OverlayTesting.report("cache", "closed");
     }
 
-    private void bumpVersion(SectionPos sectionPos) {
+    protected void bumpVersion(SectionPos sectionPos) {
         sectionVersions.merge(sectionPos, 1L, Long::sum);
     }
 

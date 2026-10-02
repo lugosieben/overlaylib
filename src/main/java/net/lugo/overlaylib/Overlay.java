@@ -15,18 +15,18 @@ import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
 public class Overlay {
-    private static final Minecraft MC = Minecraft.getInstance();
+    protected static final Minecraft MC = Minecraft.getInstance();
 
     public static final int CHUNK_SCAN_RADIUS_VERTICAL_MAX = -1;
 
-    private final OverlayRenderer renderer;
-    private final OverlayManager overlayManager;
-    private int chunkScanRadius;
-    private int chunkScanRadiusVertical;
-    private boolean active = true;
-    private boolean isRegistered = false;
-    private boolean isClosed = false;
-    private BooleanSupplier renderFilter = () -> true;
+    protected final OverlayRenderer renderer;
+    protected final OverlayManager overlayManager;
+    protected int chunkScanRadius;
+    protected int chunkScanRadiusVertical;
+    protected boolean active = true;
+    protected boolean isRegistered = false;
+    protected boolean isClosed = false;
+    protected BooleanSupplier renderFilter = () -> true;
 
     private int frameCounter;
     private int lastPreparedPlayerChunkX = Integer.MIN_VALUE;
@@ -99,7 +99,7 @@ public class Overlay {
     }
 
     @SuppressWarnings("DataFlowIssue")
-    private void renderAllBlocks() {
+    protected void renderAllBlocks() {
         prepareSectionsIfNeeded();
 
         boolean reportThisFrame = OverlayTesting.shouldReport() && (++frameCounter % 120 == 0);
@@ -136,7 +136,7 @@ public class Overlay {
         }
     }
 
-    private List<SectionPos> getSectionsInRadius(int centerChunkX, int centerChunkY, int centerChunkZ, int radius, int verticalRadius, int minSectionY, int maxSectionY) {
+    protected List<SectionPos> getSectionsInRadius(int centerChunkX, int centerChunkY, int centerChunkZ, int radius, int verticalRadius, int minSectionY, int maxSectionY) {
         List<SectionPos> sections = new ArrayList<>();
         int radiusSquared = radius * radius;
         int minY = getMinSectionY(centerChunkY, verticalRadius, minSectionY);
@@ -160,7 +160,7 @@ public class Overlay {
         return sections;
     }
 
-    private void prepareSectionsIfNeeded() {
+    protected void prepareSectionsIfNeeded() {
         if (!active || MC.player == null || MC.level == null) {
             return;
         }
@@ -196,11 +196,11 @@ public class Overlay {
         }
     }
 
-    private static boolean isWithinVerticalRange(int sectionY, int playerSectionY, int verticalRadius) {
+    protected static boolean isWithinVerticalRange(int sectionY, int playerSectionY, int verticalRadius) {
         return verticalRadius == CHUNK_SCAN_RADIUS_VERTICAL_MAX || Math.abs(sectionY - playerSectionY) <= verticalRadius;
     }
 
-    private void resetPreparedState() {
+    protected void resetPreparedState() {
         lastPreparedPlayerChunkX = Integer.MIN_VALUE;
         lastPreparedPlayerChunkZ = Integer.MIN_VALUE;
         lastPreparedPlayerChunkY = Integer.MIN_VALUE;
@@ -210,11 +210,11 @@ public class Overlay {
         lastPreparedMaxSectionY = Integer.MIN_VALUE;
     }
 
-    private static int getMinSectionY(int playerSectionY, int verticalRadius, int minSectionY) {
+    protected static int getMinSectionY(int playerSectionY, int verticalRadius, int minSectionY) {
         return verticalRadius == CHUNK_SCAN_RADIUS_VERTICAL_MAX ? minSectionY : Math.max(minSectionY, playerSectionY - verticalRadius);
     }
 
-    private static int getMaxSectionY(int playerSectionY, int verticalRadius, int maxSectionY) {
+    protected static int getMaxSectionY(int playerSectionY, int verticalRadius, int maxSectionY) {
         return verticalRadius == CHUNK_SCAN_RADIUS_VERTICAL_MAX ? maxSectionY : Math.min(maxSectionY, playerSectionY + verticalRadius);
     }
 

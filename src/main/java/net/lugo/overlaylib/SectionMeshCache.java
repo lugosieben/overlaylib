@@ -26,9 +26,9 @@ public class SectionMeshCache {
     public record CacheKey(SectionPos pos, long frameToken) {
     }
 
-    private final int maxCacheSize;
+    protected final int maxCacheSize;
 
-    private final Map<CacheKey, SectionMeshCache.Entry> entries = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
+    protected final Map<CacheKey, SectionMeshCache.Entry> entries = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<CacheKey, SectionMeshCache.Entry> eldest) {
             if (size() > maxCacheSize) {
@@ -39,12 +39,12 @@ public class SectionMeshCache {
         }
     });
 
-    private static final class Entry {
-        SectionMesh mesh;
-        long dataVersion = Long.MIN_VALUE;
-        GpuBuffer vertexBuffer;
+    protected static final class Entry {
+        protected SectionMesh mesh;
+        protected long dataVersion = Long.MIN_VALUE;
+        protected GpuBuffer vertexBuffer;
 
-        void close() {
+        protected void close() {
             if (vertexBuffer != null) {
                 RetiredGpuBuffers.retire(vertexBuffer);
                 vertexBuffer = null;
@@ -83,7 +83,7 @@ public class SectionMeshCache {
         entry.dataVersion = dataVersion;
     }
 
-    private SectionMesh upload(Entry entry, MeshData built) {
+    protected SectionMesh upload(Entry entry, MeshData built) {
         MeshData.DrawState drawState = built.drawState();
         VertexFormat format = drawState.format();
         int vertexBufferSize = drawState.vertexCount() * format.getVertexSize();

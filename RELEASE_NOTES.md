@@ -1,1 +1,1 @@
-- Color instead of r,g,b floats
+- modify several access levels to protected from private

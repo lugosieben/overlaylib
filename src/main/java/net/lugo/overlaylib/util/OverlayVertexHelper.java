@@ -133,7 +133,7 @@ public class OverlayVertexHelper {
         );
     }
 
-    private static float[] pointOnPlane(FixedAxis fixedAxis, float fixedCoord, float first, float second) {
+    public static float[] pointOnPlane(FixedAxis fixedAxis, float fixedCoord, float first, float second) {
         return switch (fixedAxis) {
             case X -> new float[]{fixedCoord, first, second};
             case Y -> new float[]{first, fixedCoord, second};

@@ -35,7 +35,7 @@ public final class RetiredGpuBuffers {
         retire((AutoCloseable) buffer);
     }
 
-    private static void retire(AutoCloseable resource) {
+    public static void retire(AutoCloseable resource) {
         synchronized (PENDING) {
             PENDING.addLast(new Pending(resource));
         }

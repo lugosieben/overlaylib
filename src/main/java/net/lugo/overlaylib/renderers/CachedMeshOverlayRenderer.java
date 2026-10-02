@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 import java.util.List;
 
 public abstract class CachedMeshOverlayRenderer extends OverlayRenderer {
-    private final SectionMeshCache meshCache;
+    protected final SectionMeshCache meshCache;
 
     protected CachedMeshOverlayRenderer(RenderPipeline renderPipeline, Identifier texture) {
         this(renderPipeline, texture, true);
@@ -75,7 +75,7 @@ public abstract class CachedMeshOverlayRenderer extends OverlayRenderer {
         return new RenderResult(consideredSections, drawnSections, builtSections, missingSections);
     }
 
-    private void buildMesh(SectionPos sectionPos, long dataVersion, OverlayRendererBlockData[] blocks) {
+    protected void buildMesh(SectionPos sectionPos, long dataVersion, OverlayRendererBlockData[] blocks) {
         beginSection(sectionPos);
         for (OverlayRendererBlockData blockData : blocks) {
             addBlock(blockData);

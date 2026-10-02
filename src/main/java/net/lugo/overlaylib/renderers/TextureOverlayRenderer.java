@@ -7,7 +7,7 @@ import net.lugo.overlaylib.util.UVRotation;
 import net.minecraft.resources.Identifier;
 
 public class TextureOverlayRenderer extends CachedMeshOverlayRenderer {
-    private static final float EPSILON = 1E-3f;
+    protected static final float EPSILON = 1E-3f;
 
     public TextureOverlayRenderer(Identifier texture) {
         this(texture, true);

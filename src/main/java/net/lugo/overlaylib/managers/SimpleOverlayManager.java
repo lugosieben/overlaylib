@@ -11,9 +11,9 @@ import java.util.List;
 import java.util.function.Function;
 
 public class SimpleOverlayManager implements OverlayManager {
-    private static final Minecraft MC = Minecraft.getInstance();
+    protected static final Minecraft MC = Minecraft.getInstance();
 
-    private final Function<BlockPos, OverlayRendererBlockData> computeFunction;
+    protected final Function<BlockPos, OverlayRendererBlockData> computeFunction;
 
     public SimpleOverlayManager(Function<BlockPos, OverlayRendererBlockData> computeFunction) {
         this.computeFunction = computeFunction;

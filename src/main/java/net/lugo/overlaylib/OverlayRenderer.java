@@ -37,39 +37,39 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class OverlayRenderer {
-    private final RenderPipeline renderPipeline;
+    protected final RenderPipeline renderPipeline;
 
     protected BufferBuilder buffer;
 
-    private final Identifier textureId;
-    private TextureSetup textureSetup;
+    protected final Identifier textureId;
+    protected TextureSetup textureSetup;
 
-    private static final Vector4f COLOR_MODULATOR = new Vector4f(1f, 1f, 1f, 1f);
-    private static final Matrix4f TEXTURE_MATRIX = new Matrix4f();
+    protected static final Vector4f COLOR_MODULATOR = new Vector4f(1f, 1f, 1f, 1f);
+    protected static final Matrix4f TEXTURE_MATRIX = new Matrix4f();
 
     private static final Set<OverlayRenderer> ACTIVE_RENDERERS = ConcurrentHashMap.newKeySet();
-    private static final ByteBufferBuilder allocator = new ByteBufferBuilder(RenderType.BIG_BUFFER_SIZE);
+    protected static final ByteBufferBuilder allocator = new ByteBufferBuilder(RenderType.BIG_BUFFER_SIZE);
 
-    private final Minecraft MC = Minecraft.getInstance();
+    protected final Minecraft MC = Minecraft.getInstance();
 
     protected boolean batchStarted = false;
-    private RenderPass currentPass = null;
-    private boolean drawPassUnavailable = false;
+    protected RenderPass currentPass = null;
+    protected boolean drawPassUnavailable = false;
 
-    private double cameraX;
-    private double cameraY;
-    private double cameraZ;
+    protected double cameraX;
+    protected double cameraY;
+    protected double cameraZ;
 
-    private Frustum frustum;
+    protected Frustum frustum;
 
-    private SectionPos sectionOrigin;
-    private boolean hasVertices;
+    protected SectionPos sectionOrigin;
+    protected boolean hasVertices;
 
-    private MappableRingBuffer frameVertexBuffer;
+    protected MappableRingBuffer frameVertexBuffer;
 
-    private final boolean doIrisFlickerFix;
+    protected final boolean doIrisFlickerFix;
 
-    private Matrix4f cameraModelView = new Matrix4f();
+    protected Matrix4f cameraModelView = new Matrix4f();
 
     protected OverlayRenderer(RenderPipeline renderPipeline, Identifier texture) {
         this(renderPipeline, texture, true);
@@ -268,14 +268,14 @@ public abstract class OverlayRenderer {
         return !frustum.isVisible(new AABB(minX, minY, minZ, minX + 16, minY + 16, minZ + 16));
     }
 
-    private float distanceToSectionCenter(SectionPos sectionPos) {
+    protected float distanceToSectionCenter(SectionPos sectionPos) {
         float dx = (float) (sectionPos.minBlockX() + 8 - cameraX);
         float dy = (float) (sectionPos.minBlockY() + 8 - cameraY);
         float dz = (float) (sectionPos.minBlockZ() + 8 - cameraZ);
         return (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    private void ensureFrameBufferCapacity(int requiredBytes) {
+    protected void ensureFrameBufferCapacity(int requiredBytes) {
         if (frameVertexBuffer != null && frameVertexBuffer.size() >= requiredBytes) {
             return;
         }
@@ -289,7 +289,7 @@ public abstract class OverlayRenderer {
         );
     }
 
-    private GpuBufferSlice uploadToFrameBuffer(MeshData built, long writeOffset) {
+    protected GpuBufferSlice uploadToFrameBuffer(MeshData built, long writeOffset) {
         GpuBufferSlice slice = frameVertexBuffer.currentBuffer().slice(writeOffset, built.vertexBuffer().remaining());
         try (GpuBufferSlice.MappedView mappedView = slice.map(false, true)) {
             MemoryUtil.memCopy(built.vertexBuffer(), mappedView.data());
@@ -297,7 +297,7 @@ public abstract class OverlayRenderer {
         return slice;
     }
 
-    private void drawMesh(GpuBufferSlice slice, int indexCount, Vector3f sectionOffset) {
+    protected void drawMesh(GpuBufferSlice slice, int indexCount, Vector3f sectionOffset) {
         if (drawPassUnavailable) return;
 
         if (currentPass == null) {

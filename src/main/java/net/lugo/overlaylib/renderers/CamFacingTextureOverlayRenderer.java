@@ -8,10 +8,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
 public class CamFacingTextureOverlayRenderer extends TextureOverlayRenderer {
-    private static final Minecraft MC = Minecraft.getInstance();
+    protected static final Minecraft MC = Minecraft.getInstance();
 
-    private static final float EPSILON = 1E-3f;
-    private UVRotation uvRotation = UVRotation.NONE;
+    protected static final float EPSILON = 1E-3f;
+    protected UVRotation uvRotation = UVRotation.NONE;
 
     public CamFacingTextureOverlayRenderer(Identifier texture) {
         this(texture, true);

@@ -1,6 +1,6 @@
 package net.lugo.overlaylib.renderers;
 
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderContext;
 import net.lugo.overlaylib.util.OverlayRendererBlockData;
 import net.lugo.overlaylib.util.OverlayVertexHelper;
 import net.lugo.overlaylib.util.UVRotation;
@@ -21,7 +21,7 @@ public class CamFacingTextureOverlayRenderer extends TextureOverlayRenderer {
         super(texture, doIrisFlickerFix);
     }
 
-    public final void startBatch(LevelRenderContext context) {
+    public final void startBatch(LevelTerrainRenderContext context) {
         super.startBatch(context);
         if (MC.getCameraEntity() != null) {
             uvRotation = UVRotation.of(MC.getCameraEntity().getDirection());

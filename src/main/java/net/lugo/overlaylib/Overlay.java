@@ -222,7 +222,7 @@ public class Overlay {
         if (isRegistered || isClosed) return;
         isRegistered = true;
         OverlayTesting.report("overlay", "registered render hook");
-        LevelRenderEvents.END_MAIN.register((context -> {
+        LevelRenderEvents.AFTER_RENDER_PASS.register((context -> {
             RetiredGpuBuffers.onFrameEnd();
             if (isClosed || MC.player == null || MC.level == null || !active || !renderFilter.getAsBoolean()) return;
             ProfilerFiller profiler = Profiler.get();
@@ -237,7 +237,7 @@ public class Overlay {
             profiler.pop();
         }));
 
-        ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((client, level) -> {
+        ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((_, _) -> {
             if (isClosed) return;
             overlayManager.clearCache();
             renderer.clearCache();

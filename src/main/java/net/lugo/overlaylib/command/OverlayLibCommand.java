@@ -10,7 +10,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.lugo.overlaylib.OverlayLib;
 import net.lugo.overlaylib.test.OverlayTesting;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
@@ -32,7 +32,7 @@ public class OverlayLibCommand {
                 )
                 .then(ClientCommands.literal("test-enable")
                         .then(ClientCommands.argument("id", StringArgumentType.word())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(getTestIds(), builder))
+                                .suggests((_, builder) -> SuggestionContext.suggest(getTestIds(), builder))
                                 .executes(context -> {
                                     String id = StringArgumentType.getString(context, "id");
                                     if (!OverlayTesting.getTestIds().contains(id.toLowerCase())) {
@@ -52,7 +52,7 @@ public class OverlayLibCommand {
                 )
                 .then(ClientCommands.literal("test-disable")
                         .then(ClientCommands.argument("id", StringArgumentType.word())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(getTestIds(), builder))
+                                .suggests((_, builder) -> SuggestionContext.suggest(getTestIds(), builder))
                                 .executes(context -> {
                                     String id = StringArgumentType.getString(context, "id");
                                     if (!OverlayTesting.getTestIds().contains(id.toLowerCase())) {
@@ -72,11 +72,11 @@ public class OverlayLibCommand {
                 )
                 .then(ClientCommands.literal("test-run")
                         .then(ClientCommands.argument("id", StringArgumentType.word())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(getTestIds(), builder))
+                                .suggests((_, builder) -> SuggestionContext.suggest(getTestIds(), builder))
                                 .then(ClientCommands.argument("function", StringArgumentType.word())
                                         .suggests((context, builder) -> {
                                             String id = StringArgumentType.getString(context, "id");
-                                            return SharedSuggestionProvider.suggest(OverlayTesting.getFunctionIds(id), builder);
+                                            return SuggestionContext.suggest(OverlayTesting.getFunctionIds(id), builder);
                                         })
                                         .executes(OverlayLibCommand::runTestFunction)
                                 )

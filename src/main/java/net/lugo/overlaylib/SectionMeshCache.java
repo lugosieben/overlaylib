@@ -4,7 +4,6 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.lugo.overlaylib.util.RetiredGpuBuffers;
 import net.minecraft.core.SectionPos;
 import org.lwjgl.system.MemoryUtil;
@@ -85,8 +84,7 @@ public class SectionMeshCache {
 
     protected SectionMesh upload(Entry entry, MeshData built) {
         MeshData.DrawState drawState = built.drawState();
-        VertexFormat format = drawState.format();
-        int vertexBufferSize = drawState.vertexCount() * format.getVertexSize();
+        int vertexBufferSize = built.vertexBuffer().remaining();
 
         if (entry.vertexBuffer != null) {
             RetiredGpuBuffers.retire(entry.vertexBuffer);

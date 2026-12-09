@@ -3,19 +3,20 @@ package net.lugo.overlaylib;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.*;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderContext;
 import net.lugo.overlaylib.util.IrisFlickerFix;
 import net.lugo.overlaylib.util.OverlayRendererBlockData;
 import net.lugo.overlaylib.util.RetiredGpuBuffers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.MappableRingBuffer;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
@@ -125,7 +126,7 @@ public abstract class OverlayRenderer {
                 if (built == null) {
                     continue;
                 }
-                totalVertexBytes += built.drawState().vertexCount() * built.drawState().format().getVertexSize();
+                totalVertexBytes += built.vertexBuffer().remaining();
                 pendingMeshes.add(new PendingMesh(sectionPos, built));
             }
 
@@ -135,7 +136,7 @@ public abstract class OverlayRenderer {
                 long writeOffset = 0;
                 for (PendingMesh pending : pendingMeshes) {
                     MeshData built = pending.mesh();
-                    int meshVertexBytes = built.drawState().vertexCount() * built.drawState().format().getVertexSize();
+                    int meshVertexBytes = built.vertexBuffer().remaining();
                     GpuBufferSlice slice = uploadToFrameBuffer(built, writeOffset);
                     writeOffset += meshVertexBytes;
                     drawSection(pending.sectionPos(), slice, built.drawState().indexCount());
@@ -150,13 +151,13 @@ public abstract class OverlayRenderer {
         return new RenderResult(consideredSections, drawnSections, 0, missingSections);
     }
 
-    public void startBatch(LevelRenderContext context) {
+    public void startBatch(LevelTerrainRenderContext context) {
         if (batchStarted) return;
 
         cameraModelView = RenderSystem.getModelViewMatrixCopy();
 
-        if (textureSetup == null) {
-            GpuTextureView gpuTextureView = MC.getTextureManager().getTexture(textureId).getTextureView();
+        GpuTextureView gpuTextureView = MC.getTextureManager().getTexture(textureId).textureView();
+        if (textureSetup == null || textureSetup.texure0() != gpuTextureView) {
             GpuSampler gpuSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
             textureSetup = TextureSetup.singleTexture(gpuTextureView, gpuSampler);
         }
@@ -311,13 +312,14 @@ public abstract class OverlayRenderer {
                     .createCommandEncoder()
                     .createRenderPass(
                             () -> OverlayLib.MOD_ID + " overlay pipeline rendering",
+                            RenderPassLayouts.COLOR_DEPTH,
                             MC.gameRenderer.mainRenderTarget().getColorTextureView(),
                             Optional.empty(),
                             MC.gameRenderer.mainRenderTarget().getDepthTextureView(),
                             OptionalDouble.empty()
                     );
 
-            currentPass.setPipeline(RenderSystem.getCompiledPipeline(renderPipeline));
+            currentPass.setPipeline(RenderSystem.getCompiledPipeline(renderPipeline, currentPass.activeSubpass()));
             RenderSystem.bindDefaultUniforms(currentPass);
             currentPass.setUniform("Sampler0", textureSetup.texure0(), textureSetup.sampler0());
         }

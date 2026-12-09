@@ -1,6 +1,6 @@
 package net.lugo.overlaylib.renderers;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.MeshData;
 import net.lugo.overlaylib.OverlayManager;
 import net.lugo.overlaylib.OverlayRenderer;
